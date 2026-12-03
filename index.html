@@ -72,9 +72,7 @@ section{padding:60px 0}
 
 /* Products */
 .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
-.card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.card{min-width:0}
-/* إطار مربع ثابت لكل المنتجات: الصورة تظهر كاملة بدون قص، والمساحة الفاضية بتتملي بخلفية مموهة من نفس الصورة */
+.card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
 .card .img{position:relative;overflow:hidden;width:100%;aspect-ratio:1/1;flex-shrink:0;background:linear-gradient(135deg,#E9D9E4,#F3E3D3);display:grid;place-items:center;color:var(--plum);font-size:.9rem}
 .card .img::before{content:"";position:absolute;inset:-20px;background:var(--src) center/cover no-repeat;filter:blur(18px);opacity:.85}
 .card .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:1}
@@ -82,6 +80,8 @@ section{padding:60px 0}
 .card .body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .card h3{font-size:1.1rem;color:var(--plum-dark)}
 .unit{font-size:.9rem;opacity:.75}
+.stock{font-size:.85rem;font-weight:600;color:#3d7a4f}
+.stock.low{color:#c0762b}
 .qty-row{display:flex;align-items:center;justify-content:space-between}
 .qty{display:flex;align-items:center;gap:4px;background:var(--cream);border-radius:30px;padding:3px}
 .qty button{width:32px;height:32px;border-radius:50%;background:var(--plum);color:#fff;font-size:1.2rem;line-height:1}
@@ -91,6 +91,13 @@ section{padding:60px 0}
 .add-btn{background:var(--gold);color:#fff;padding:10px;border-radius:12px;font-weight:700;margin-top:auto}
 .add-btn:hover{background:#a9824a}
 
+/* منتج خلص */
+.card.out{opacity:.55}
+.card.out .img img{filter:grayscale(.8)}
+.card.out .stock{color:#999}
+.out-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:2;background:rgba(74,51,64,.88);color:#fff;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.3rem;letter-spacing:.5px;padding:6px 22px;border-radius:10px;white-space:nowrap}
+.add-btn:disabled{background:#bbb;cursor:not-allowed}
+
 /* اختيار المقاس (إجباري) */
 .size-label{font-size:.85rem;font-weight:600;color:var(--plum-dark)}
 .size-label b{color:#c0392b}
@@ -99,6 +106,7 @@ section{padding:60px 0}
 .size-btn{flex:1;min-width:90px;padding:7px 10px;border-radius:10px;background:var(--cream);color:var(--ink);border:1.5px solid rgba(192,154,91,.6);font-weight:600;font-size:.9rem;transition:.2s}
 .size-btn:hover{border-color:var(--plum)}
 .size-btn.active{background:var(--plum);color:#fff;border-color:var(--plum)}
+.size-btn:disabled{cursor:not-allowed;opacity:.6}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 /* Order steps */
@@ -124,14 +132,13 @@ section{padding:60px 0}
 .item .size-tag{display:inline-block;background:var(--cream);border:1px solid rgba(192,154,91,.6);border-radius:8px;padding:0 8px;font-size:.78rem;font-weight:600;color:var(--plum-dark);margin-inline-start:6px}
 .item .qty button{width:26px;height:26px;font-size:1rem}
 .remove{background:none;color:#b24a4a;font-size:.8rem;margin-top:2px}
-.drawer-foot{padding:16px 18px;border-top:1px solid rgba(192,154,91,.4)}
+.drawer-foot{padding:16px 18px;border-top:1px solid rgba(192,154,91,.4);max-height:62%;overflow-y:auto}
 .sum{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;margin-bottom:12px}
 .form{display:grid;gap:8px;margin-bottom:12px}
 .form input,.form textarea{width:100%;font-family:inherit;font-size:.95rem;padding:9px 12px;border:1.5px solid rgba(192,154,91,.6);border-radius:10px;background:#fff;color:var(--ink);resize:none}
 .form input:focus,.form textarea:focus{border-color:var(--plum);outline:none}
 .form .err{border-color:#c0392b}
 .form-note{font-size:.8rem;opacity:.75;margin-bottom:2px}
-.drawer-foot{max-height:62%;overflow-y:auto}
 .wa-btn{width:100%;background:#25D366;color:#fff;padding:13px;border-radius:14px;font-weight:700;font-size:1rem;display:flex;gap:8px;align-items:center;justify-content:center}
 .wa-btn:hover{background:#1ebe5a}
 .wa-btn:disabled{opacity:.5;cursor:not-allowed}
@@ -148,7 +155,7 @@ footer img{width:80px;height:80px;border-radius:50%;margin:0 auto 10px;object-fi
 /* Floating WhatsApp */
 .float-wa{position:fixed;bottom:20px;right:20px;z-index:60;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .float-wa svg{width:30px;height:30px;fill:#fff}
-.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);background:var(--plum-dark);color:#fff;padding:10px 22px;border-radius:30px;opacity:0;transition:.3s;z-index:120;pointer-events:none}
+.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);background:var(--plum-dark);color:#fff;padding:10px 22px;border-radius:30px;opacity:0;transition:.3s;z-index:120;pointer-events:none;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -246,7 +253,6 @@ footer img{width:80px;height:80px;border-radius:50%;margin:0 auto 10px;object-fi
     <div class="container">
       <div class="section-title">
         <h2>منتجاتنا</h2>
-        <!-- <p>اختاري الكمية وسيتغير السعر تلقائيًا</p> -->
         <div class="divider"></div>
       </div>
       <div class="products-grid" id="productsGrid"></div>
@@ -318,28 +324,17 @@ footer img{width:80px;height:80px;border-radius:50%;margin:0 auto 10px;object-fi
 /* ============================================================
    إعدادات الموقع
    ============================================================ */
-const WHATSAPP_NUMBER = "201225884772"; // رقم واتساب بالصيغة الدولية (مصر 20 + الرقم بدون صفر)
+const WHATSAPP_NUMBER = "201225884772";
 const CURRENCY = "ج.م";
-/* رابط Google Apps Script (Web App) اللي هتاخديه بعد نشر ملف Code.gs
-   الصقي الرابط هنا بين علامتي التنصيص. لو تركتيه فاضي هيتبعت واتساب بس. */
+/* لازم تعملي Deploy جديد (New version) للـ Apps Script بعد تعديله — الرابط بيفضل زي ما هو */
 const SHEET_URL = "https://script.google.com/macros/s/AKfycby8KgH8i9_jjSK8H2v7K9CmOeWb0PBBx8W06dEmT5gYU0BcB5ig3kTW44M_eELkIfbfLA/exec";
+const STOCK_REFRESH_MS = 20000;  /* تحديث المخزون من الشيت كل 20 ثانية */
+const LOW_STOCK = 3;             /* لو المتبقي أقل من أو يساوي الرقم ده يظهر بلون تحذيري */
 
-/* ============================================================
-   المقاسات المتاحة (تظهر في كل كارت واختيارها إجباري)
-   ============================================================ */
 const SIZES = ["125×125", "145×145"];
 
-/* ============================================================
-   المنتجات — أضيفي منتجاتك هنا
-   لكل منتج:
-     id         : رقم فريد (لا يتكرر)
-     name       : اسم المنتج
-     price      : السعر الافتراضي (بيتستخدم لو sizePrices مش موجودة)
-     sizePrices : سعر كل مقاس (125×125 = 300 ، 145×145 = 350)
-     image      : مسار الصورة، مثال: "images/khimar1.jpg"
-   ============================================================ */
+/* مهم: name لازم يكون مطابق تمامًا للاسم في عمود product name في تاب products */
 const PRODUCTS = [
-  // ⬇⬇⬇ ابدئي التعديل من هنا ⬇⬇⬇
   { id: 1, name: "Mocha", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product1.jpeg" },
   { id: 2, name: "Olive flower", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product2.jpeg" },
   { id: 3, name: "Coffee", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product3.jpeg" },
@@ -350,18 +345,19 @@ const PRODUCTS = [
   { id: 8, name: "Warm black", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product9.jpeg" },
   { id: 9, name: "Desert camo", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product10.jpeg" },
   { id: 10, name: "Brown stone", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product11.jpeg" },
-
-  // ⬆⬆⬆ انتهى مكان المنتجات ⬆⬆⬆
 ];
 
 /* ============================================================
-   كود الموقع (لا تحتاجين تعديله)
+   كود الموقع
    ============================================================ */
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => n.toLocaleString("en-US") + " " + CURRENCY;
-const cardQty = {};            // الكمية المختارة على الكارت
-const cardSize = {};           // المقاس المختار على الكارت (فاضي لحد ما تختاري)
-let cart = {};                 // { "id|size": qty }
+const cardQty = {};
+const cardSize = {};
+let cart = {};            // { "id|size": qty }
+let stock = null;         // { id: number } — null لحد ما المخزون يتحمل من الشيت
+let lastStockJson = "";
+let sending = false;
 
 const makeKey = (id, size) => id + "|" + size;
 const parseKey = (key) => { const [id, size] = key.split("|"); return { id: Number(id), size }; };
@@ -371,21 +367,84 @@ const saveCart = () => { try { localStorage.setItem("perrys_cart_v2", JSON.strin
 const getProduct = (id) => PRODUCTS.find((p) => p.id === id);
 const getPrice = (p, size) => (size && p.sizePrices && p.sizePrices[size] != null) ? p.sizePrices[size] : p.price;
 
+/* ---------- المخزون ---------- */
+const stockOf = (id) => (stock ? (stock[id] ?? 0) : Infinity);      /* لو لسه ما اتحملش: مفتوح والسيرفر هو اللي يتأكد */
+const isOut = (id) => stock !== null && stockOf(id) <= 0;
+const inCart = (id) => Object.keys(cart).reduce((s, k) => s + (parseKey(k).id === id ? cart[k] : 0), 0);
+const avail = (id) => Math.max(stockOf(id) - inCart(id), 0);
+
+function applyStock(map) {
+  const s = {};
+  const lower = {};
+  Object.keys(map || {}).forEach((k) => (lower[k.trim().toLowerCase()] = Number(map[k]) || 0));
+  PRODUCTS.forEach((p) => { s[p.id] = lower[p.name.trim().toLowerCase()] ?? 0; });
+  stock = s;
+  clampCart();
+}
+
+/* لو المخزون قل عن اللي في السلة، نقلل السلة */
+function clampCart() {
+  if (!stock) return;
+  PRODUCTS.forEach((p) => {
+    let over = inCart(p.id) - stockOf(p.id);
+    if (over <= 0) return;
+    Object.keys(cart).filter((k) => parseKey(k).id === p.id).reverse().forEach((k) => {
+      if (over <= 0) return;
+      const cut = Math.min(cart[k], over);
+      cart[k] -= cut; over -= cut;
+      if (cart[k] <= 0) delete cart[k];
+    });
+  });
+}
+
+async function loadStock(silent) {
+  try {
+    const r = await fetch(SHEET_URL + "?t=" + Date.now(), { cache: "no-store" });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "stock error");
+    applyStock(j.stock);
+    const sig = JSON.stringify(stock);
+    if (sig !== lastStockJson) { lastStockJson = sig; renderProducts(); renderCart(); }
+  } catch (e) {
+    console.error(e);
+    if (!silent) toast("تعذر تحديث المخزون الآن");
+  }
+}
+
 function imgTag(p, alt) {
   return `<img src="${p.image}" alt="${alt}" loading="lazy" onerror="this.parentNode.innerHTML='<span>ضعي الصورة هنا</span>'">`;
 }
 
-/* عرض الكروت */
+/* عرض الكروت: المتاح أولًا ثم اللي خلص في الآخر */
 function renderProducts() {
-  $("#productsGrid").innerHTML = PRODUCTS.map((p) => {
-    cardQty[p.id] = cardQty[p.id] || 1;
+  const list = PRODUCTS.map((p, i) => ({ p, i })).sort((a, b) => (isOut(a.p.id) - isOut(b.p.id)) || (a.i - b.i)).map((x) => x.p);
+  $("#productsGrid").innerHTML = list.map((p) => {
+    const out = isOut(p.id);
+    const max = Math.max(avail(p.id), 1);
+    cardQty[p.id] = Math.min(cardQty[p.id] || 1, max);
     const price = getPrice(p, cardSize[p.id]);
+    const st = stockOf(p.id);
+    const stockTxt = stock === null ? "" : out ? "Out of stock" : `المتوفر: ${st} قطعة`;
+    const stockCls = out ? "stock" : st <= LOW_STOCK ? "stock low" : "stock";
+
+    if (out) return `
+    <article class="card out">
+      <div class="img" style="--src:url('${p.image}')">${imgTag(p, p.name)}<div class="out-badge">Out of stock</div></div>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <span class="${stockCls}" id="s${p.id}">${stockTxt}</span>
+        <div class="sizes">${SIZES.map((s) => `<button type="button" class="size-btn" disabled>${s}</button>`).join("")}</div>
+        <button class="add-btn" disabled>غير متوفر حاليًا</button>
+      </div>
+    </article>`;
+
     return `
     <article class="card">
       <div class="img" style="--src:url('${p.image}')">${imgTag(p, p.name)}</div>
       <div class="body">
         <h3>${p.name}</h3>
         <span class="unit" id="u${p.id}">سعر القطعة: ${fmt(price)}</span>
+        <span class="${stockCls}" id="s${p.id}">${stockTxt}</span>
         <span class="size-label">المقاس: <b>*</b></span>
         <div class="sizes" id="sizes${p.id}">
           ${SIZES.map((s) => `<button type="button" class="size-btn${s === cardSize[p.id] ? " active" : ""}" data-act="size" data-id="${p.id}" data-size="${s}">${s}</button>`).join("")}
@@ -393,10 +452,10 @@ function renderProducts() {
         <div class="qty-row">
           <div class="qty">
             <button data-act="minus" data-id="${p.id}" aria-label="تقليل">−</button>
-            <span id="q${p.id}">1</span>
+            <span id="q${p.id}">${cardQty[p.id]}</span>
             <button data-act="plus" data-id="${p.id}" aria-label="زيادة">+</button>
           </div>
-          <span class="total" id="t${p.id}">${fmt(price)}</span>
+          <span class="total" id="t${p.id}">${fmt(price * cardQty[p.id])}</span>
         </div>
         <button class="add-btn" data-act="add" data-id="${p.id}">أضيفي للسلة</button>
       </div>
@@ -419,7 +478,6 @@ function updateCard(id) {
 
 /* عرض السلة */
 function renderCart() {
-  /* تنظيف أي عناصر قديمة أو غير صالحة */
   Object.keys(cart).forEach((key) => {
     const { id, size } = parseKey(key);
     if (!getProduct(id) || !SIZES.includes(size) || !(cart[key] > 0)) delete cart[key];
@@ -454,14 +512,14 @@ function renderCart() {
   }
   $("#cartTotal").textContent = fmt(total);
   $("#cartCount").textContent = count;
-  $("#sendWa").disabled = !count;
+  $("#sendWa").disabled = !count || sending;
   saveCart();
 }
 
 function toast(msg) {
   const t = $("#toast");
   t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400);
 }
 
 const openCart = () => { $("#drawer").classList.add("open"); $("#overlay").classList.add("open"); };
@@ -472,20 +530,23 @@ $("#productsGrid").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const id = +b.dataset.id, act = b.dataset.act;
   if (act === "size") { cardSize[id] = b.dataset.size; updateCard(id); }
-  if (act === "plus") { cardQty[id]++; updateCard(id); }
+  if (act === "plus") {
+    if (cardQty[id] < avail(id)) { cardQty[id]++; updateCard(id); }
+    else toast(avail(id) > 0 ? `الحد الأقصى المتاح ${stockOf(id)} قطعة` : "كل الكمية المتاحة موجودة في سلتك");
+  }
   if (act === "minus" && cardQty[id] > 1) { cardQty[id]--; updateCard(id); }
   if (act === "add") {
-    /* المقاس إجباري */
     if (!cardSize[id]) {
       const box = $("#sizes" + id);
       box.classList.remove("err"); void box.offsetWidth; box.classList.add("err");
       toast("من فضلك اختاري المقاس أولًا");
       return;
     }
+    if (avail(id) < 1) { toast("كل الكمية المتاحة موجودة في سلتك"); return; }
     const key = makeKey(id, cardSize[id]);
-    cart[key] = (cart[key] || 0) + cardQty[id];
+    cart[key] = (cart[key] || 0) + Math.min(cardQty[id], avail(id));
     cardQty[id] = 1;
-    cardSize[id] = "";      /* يرجع فاضي علشان تختاري المقاس من جديد */
+    cardSize[id] = "";
     updateCard(id); renderCart();
     toast("تمت الإضافة إلى السلة ✓");
   }
@@ -495,7 +556,10 @@ $("#productsGrid").addEventListener("click", (e) => {
 $("#cartItems").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-cact]"); if (!b) return;
   const key = b.dataset.key, act = b.dataset.cact;
-  if (act === "plus") cart[key]++;
+  if (act === "plus") {
+    if (avail(parseKey(key).id) > 0) cart[key]++;
+    else { toast("وصلتي للحد الأقصى المتاح من المنتج"); return; }
+  }
   if (act === "minus") { cart[key]--; if (cart[key] < 1) delete cart[key]; }
   if (act === "remove") delete cart[key];
   renderCart();
@@ -506,7 +570,7 @@ $("#closeCart").addEventListener("click", closeCart);
 $("#overlay").addEventListener("click", closeCart);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
 
-/* إرسال الطلب: واتساب + تسجيل في جوجل شيت */
+/* التحقق من البيانات */
 function validate() {
   const name = $("#custName").value.trim();
   const phone = $("#custPhone").value.replace(/[\s-]/g, "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -520,7 +584,9 @@ function validate() {
   return { name, phone, address };
 }
 
-$("#sendWa").addEventListener("click", () => {
+/* إرسال الطلب: الشيت الأول (يتأكد من المخزون ويخصم) ثم واتساب */
+$("#sendWa").addEventListener("click", async () => {
+  if (sending) return;
   const keys = Object.keys(cart).filter((key) => getProduct(parseKey(key).id));
   if (!keys.length) return;
   const cust = validate(); if (!cust) return;
@@ -534,7 +600,6 @@ $("#sendWa").addEventListener("click", () => {
   });
   const orderId = "P" + Date.now().toString().slice(-8);
 
-  /* رسالة واتساب */
   let msg = "مرحبًا Perry’s 👋\nطلب جديد رقم: " + orderId + "\n\n";
   msg += "👤 الاسم: " + cust.name + "\n📱 الموبايل: " + cust.phone + "\n📍 العنوان: " + cust.address + "\n\n🛍️ الطلب:\n";
   items.forEach((it, i) => {
@@ -542,27 +607,57 @@ $("#sendWa").addEventListener("click", () => {
   });
   msg += `\n💰 الإجمالي: ${total} ${CURRENCY}\n\nبرجاء تأكيد الطلب. شكرًا 🌸`;
 
-  /* تسجيل في جوجل شيت (بدون انتظار الرد) */
-  if (SHEET_URL) {
-    try {
-      fetch(SHEET_URL, {
-        method: "POST", mode: "no-cors", keepalive: true,
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ orderId, ...cust, items, total })
-      });
-    } catch (e) { console.error(e); }
+  sending = true;
+  const btn = $("#sendWa");
+  btn.disabled = true; btn.textContent = "جاري إرسال الطلب...";
+  /* نفتح نافذة واتساب فورًا (قبل الانتظار) عشان المتصفح ما يمنعها */
+  const waWin = window.open("", "_blank");
+
+  try {
+    const r = await fetch(SHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ orderId, ...cust, items, total })
+    });
+    const j = await r.json();
+
+    if (!j.ok) {
+      if (waWin) waWin.close();
+      if (j.error === "stock") {
+        applyStock(j.stock);
+        lastStockJson = JSON.stringify(stock);
+        renderProducts(); renderCart();
+        toast("المخزون اتغير، راجعي الكميات في السلة وحاولي تاني");
+      } else {
+        toast("حصلت مشكلة في إرسال الطلب، حاولي تاني");
+      }
+      return;
+    }
+
+    if (j.stock) { applyStock(j.stock); lastStockJson = JSON.stringify(stock); }
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    if (waWin) waWin.location.href = url; else window.location.href = url;
+
+    cart = {}; renderProducts(); renderCart(); closeCart();
+    ["#custName", "#custPhone", "#custAddress"].forEach((id) => ($(id).value = ""));
+    toast("تم إرسال طلبك ✓ شكرًا لثقتك");
+  } catch (err) {
+    console.error(err);
+    if (waWin) waWin.close();
+    toast("تعذر الاتصال، تأكدي من الإنترنت وحاولي تاني");
+  } finally {
+    sending = false;
+    btn.textContent = "إرسال الطلب على واتساب";
+    renderCart();
   }
-
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-
-  cart = {}; renderCart(); closeCart();
-  ["#custName", "#custPhone", "#custAddress"].forEach((id) => ($(id).value = ""));
-  toast("تم إرسال طلبك ✓ شكرًا لثقتك");
 });
 
 $("#year").textContent = new Date().getFullYear();
 renderProducts();
 renderCart();
+loadStock(false);
+setInterval(() => { if (!document.hidden && !sending) loadStock(true); }, STOCK_REFRESH_MS);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStock(true); });
 </script>
 </body>
 </html>
