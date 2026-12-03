@@ -107,6 +107,7 @@ section{padding:60px 0}
 .size-btn:hover{border-color:var(--plum)}
 .size-btn.active{background:var(--plum);color:#fff;border-color:var(--plum)}
 .size-btn:disabled{cursor:not-allowed;opacity:.6}
+.size-btn.soldout{text-decoration:line-through;opacity:.45}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 /* Order steps */
@@ -327,13 +328,13 @@ footer img{width:80px;height:80px;border-radius:50%;margin:0 auto 10px;object-fi
 const WHATSAPP_NUMBER = "201225884772";
 const CURRENCY = "ج.م";
 /* لازم تعملي Deploy جديد (New version) للـ Apps Script بعد تعديله — الرابط بيفضل زي ما هو */
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbxx-Fr--_cNJa_28ogSDsGylaZTQM_TaVtZHUZPlrElP2JtFaNHgHumo5kqHc1NeKDjvQ/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwV9V3dBOhCrSbOVkeosKWxiO_5C_8nsuSnpKU6KdE-bkIIjiQyzIyBGD0u_x1Eo3oQ1Q/exec";
 const STOCK_REFRESH_MS = 20000;  /* تحديث المخزون من الشيت كل 20 ثانية */
 const LOW_STOCK = 3;             /* لو المتبقي أقل من أو يساوي الرقم ده يظهر بلون تحذيري */
 
 const SIZES = ["125×125", "145×145"];
 
-/* مهم: name لازم يكون مطابق تمامًا للاسم في عمود product name في تاب products */
+/* مهم: name لازم يكون مطابق للاسم في تاب products (عمود product name). كل منتج له صف لكل مقاس */
 const PRODUCTS = [
   { id: 1, name: "Mocha", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product1.jpeg" },
   { id: 2, name: "Olive flower", price: 300, sizePrices: { "125×125": 300, "145×145": 350 }, image: "images/product2.jpeg" },
@@ -367,17 +368,35 @@ const saveCart = () => { try { localStorage.setItem("perrys_cart_v2", JSON.strin
 const getProduct = (id) => PRODUCTS.find((p) => p.id === id);
 const getPrice = (p, size) => (size && p.sizePrices && p.sizePrices[size] != null) ? p.sizePrices[size] : p.price;
 
-/* ---------- المخزون ---------- */
-const stockOf = (id) => (stock ? (stock[id] ?? 0) : Infinity);      /* لو لسه ما اتحملش: مفتوح والسيرفر هو اللي يتأكد */
-const isOut = (id) => stock !== null && stockOf(id) <= 0;
-const inCart = (id) => Object.keys(cart).reduce((s, k) => s + (parseKey(k).id === id ? cart[k] : 0), 0);
-const avail = (id) => Math.max(stockOf(id) - inCart(id), 0);
+/* ---------- المخزون (لكل مقاس على حدة) ---------- */
+const normSize = (s) => String(s).toLowerCase().replace(/[×x*\s]/g, "");
+const stockOf = (id, size) => (stock ? ((stock[id] && stock[id][size]) || 0) : Infinity);   /* لو لسه ما اتحملش: مفتوح والسيرفر هو اللي يتأكد */
+const totalStock = (id) => SIZES.reduce((s, z) => s + stockOf(id, z), 0);
+const isOut = (id) => stock !== null && totalStock(id) <= 0;
+const inCart = (id, size) => cart[makeKey(id, size)] || 0;
+const avail = (id, size) => Math.max(stockOf(id, size) - inCart(id, size), 0);
+const maxAvail = (id) => cardSize[id] ? avail(id, cardSize[id]) : Math.max(...SIZES.map((z) => avail(id, z)));
+
+function stockLine(id) {
+  if (!stock) return "";
+  if (isOut(id)) return "Out of stock";
+  return "المتوفر: " + SIZES.map((z) => `<bdi>${z}</bdi>: ${stockOf(id, z) > 0 ? stockOf(id, z) : "خلص"}`).join(" • ");
+}
+const stockCls = (id) => (isOut(id) ? "stock" : (stock && SIZES.some((z) => stockOf(id, z) > 0 && stockOf(id, z) <= LOW_STOCK)) ? "stock low" : "stock");
 
 function applyStock(map) {
-  const s = {};
   const lower = {};
-  Object.keys(map || {}).forEach((k) => (lower[k.trim().toLowerCase()] = Number(map[k]) || 0));
-  PRODUCTS.forEach((p) => { s[p.id] = lower[p.name.trim().toLowerCase()] ?? 0; });
+  Object.keys(map || {}).forEach((n) => {
+    const o = {};
+    Object.keys(map[n] || {}).forEach((z) => (o[normSize(z)] = Number(map[n][z]) || 0));
+    lower[n.trim().toLowerCase()] = o;
+  });
+  const s = {};
+  PRODUCTS.forEach((p) => {
+    const src = lower[p.name.trim().toLowerCase()] || {};
+    s[p.id] = {};
+    SIZES.forEach((z) => (s[p.id][z] = src[normSize(z)] || 0));
+  });
   stock = s;
   clampCart();
 }
@@ -385,15 +404,10 @@ function applyStock(map) {
 /* لو المخزون قل عن اللي في السلة، نقلل السلة */
 function clampCart() {
   if (!stock) return;
-  PRODUCTS.forEach((p) => {
-    let over = inCart(p.id) - stockOf(p.id);
-    if (over <= 0) return;
-    Object.keys(cart).filter((k) => parseKey(k).id === p.id).reverse().forEach((k) => {
-      if (over <= 0) return;
-      const cut = Math.min(cart[k], over);
-      cart[k] -= cut; over -= cut;
-      if (cart[k] <= 0) delete cart[k];
-    });
+  Object.keys(cart).forEach((key) => {
+    const { id, size } = parseKey(key);
+    cart[key] = Math.min(cart[key], stockOf(id, size));
+    if (!(cart[key] > 0)) delete cart[key];
   });
 }
 
@@ -420,20 +434,21 @@ function renderProducts() {
   const list = PRODUCTS.map((p, i) => ({ p, i })).sort((a, b) => (isOut(a.p.id) - isOut(b.p.id)) || (a.i - b.i)).map((x) => x.p);
   $("#productsGrid").innerHTML = list.map((p) => {
     const out = isOut(p.id);
-    const max = Math.max(avail(p.id), 1);
-    cardQty[p.id] = Math.min(cardQty[p.id] || 1, max);
+    if (cardSize[p.id] && stockOf(p.id, cardSize[p.id]) <= 0) cardSize[p.id] = "";
+    cardQty[p.id] = Math.min(cardQty[p.id] || 1, Math.max(maxAvail(p.id), 1));
     const price = getPrice(p, cardSize[p.id]);
-    const st = stockOf(p.id);
-    const stockTxt = stock === null ? "" : out ? "Out of stock" : `المتوفر: ${st} قطعة`;
-    const stockCls = out ? "stock" : st <= LOW_STOCK ? "stock low" : "stock";
+    const btns = (dis) => SIZES.map((s) => {
+      const sold = dis || (stock && stockOf(p.id, s) <= 0);
+      return `<button type="button" class="size-btn${s === cardSize[p.id] ? " active" : ""}${sold ? " soldout" : ""}" ${sold ? "disabled" : `data-act="size" data-id="${p.id}" data-size="${s}"`}>${s}</button>`;
+    }).join("");
 
     if (out) return `
     <article class="card out">
       <div class="img" style="--src:url('${p.image}')">${imgTag(p, p.name)}<div class="out-badge">Out of stock</div></div>
       <div class="body">
         <h3>${p.name}</h3>
-        <span class="${stockCls}" id="s${p.id}">${stockTxt}</span>
-        <div class="sizes">${SIZES.map((s) => `<button type="button" class="size-btn" disabled>${s}</button>`).join("")}</div>
+        <span class="${stockCls(p.id)}" id="s${p.id}">${stockLine(p.id)}</span>
+        <div class="sizes">${btns(true)}</div>
         <button class="add-btn" disabled>غير متوفر حاليًا</button>
       </div>
     </article>`;
@@ -444,11 +459,9 @@ function renderProducts() {
       <div class="body">
         <h3>${p.name}</h3>
         <span class="unit" id="u${p.id}">سعر القطعة: ${fmt(price)}</span>
-        <span class="${stockCls}" id="s${p.id}">${stockTxt}</span>
+        <span class="${stockCls(p.id)}" id="s${p.id}">${stockLine(p.id)}</span>
         <span class="size-label">المقاس: <b>*</b></span>
-        <div class="sizes" id="sizes${p.id}">
-          ${SIZES.map((s) => `<button type="button" class="size-btn${s === cardSize[p.id] ? " active" : ""}" data-act="size" data-id="${p.id}" data-size="${s}">${s}</button>`).join("")}
-        </div>
+        <div class="sizes" id="sizes${p.id}">${btns(false)}</div>
         <div class="qty-row">
           <div class="qty">
             <button data-act="minus" data-id="${p.id}" aria-label="تقليل">−</button>
@@ -465,10 +478,12 @@ function renderProducts() {
 
 function updateCard(id) {
   const p = getProduct(id);
+  cardQty[id] = Math.min(cardQty[id], Math.max(maxAvail(id), 1));
   const price = getPrice(p, cardSize[id]);
   $("#q" + id).textContent = cardQty[id];
   $("#u" + id).textContent = "سعر القطعة: " + fmt(price);
   $("#t" + id).textContent = fmt(price * cardQty[id]);
+  $("#s" + id).innerHTML = stockLine(id);
   const box = $("#sizes" + id);
   if (cardSize[id]) box.classList.remove("err");
   box.querySelectorAll(".size-btn").forEach((b) => {
@@ -531,8 +546,8 @@ $("#productsGrid").addEventListener("click", (e) => {
   const id = +b.dataset.id, act = b.dataset.act;
   if (act === "size") { cardSize[id] = b.dataset.size; updateCard(id); }
   if (act === "plus") {
-    if (cardQty[id] < avail(id)) { cardQty[id]++; updateCard(id); }
-    else toast(avail(id) > 0 ? `الحد الأقصى المتاح ${stockOf(id)} قطعة` : "كل الكمية المتاحة موجودة في سلتك");
+    if (cardQty[id] < maxAvail(id)) { cardQty[id]++; updateCard(id); }
+    else toast(maxAvail(id) > 0 ? "وصلتي للحد الأقصى المتاح من هذا المقاس" : "كل الكمية المتاحة من هذا المقاس موجودة في سلتك");
   }
   if (act === "minus" && cardQty[id] > 1) { cardQty[id]--; updateCard(id); }
   if (act === "add") {
@@ -542,9 +557,10 @@ $("#productsGrid").addEventListener("click", (e) => {
       toast("من فضلك اختاري المقاس أولًا");
       return;
     }
-    if (avail(id) < 1) { toast("كل الكمية المتاحة موجودة في سلتك"); return; }
-    const key = makeKey(id, cardSize[id]);
-    cart[key] = (cart[key] || 0) + Math.min(cardQty[id], avail(id));
+    const size = cardSize[id];
+    if (avail(id, size) < 1) { toast("كل الكمية المتاحة من هذا المقاس موجودة في سلتك"); return; }
+    const key = makeKey(id, size);
+    cart[key] = (cart[key] || 0) + Math.min(cardQty[id], avail(id, size));
     cardQty[id] = 1;
     cardSize[id] = "";
     updateCard(id); renderCart();
@@ -557,8 +573,9 @@ $("#cartItems").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-cact]"); if (!b) return;
   const key = b.dataset.key, act = b.dataset.cact;
   if (act === "plus") {
-    if (avail(parseKey(key).id) > 0) cart[key]++;
-    else { toast("وصلتي للحد الأقصى المتاح من المنتج"); return; }
+    const { id, size } = parseKey(key);
+    if (avail(id, size) > 0) cart[key]++;
+    else { toast("وصلتي للحد الأقصى المتاح من هذا المقاس"); return; }
   }
   if (act === "minus") { cart[key]--; if (cart[key] < 1) delete cart[key]; }
   if (act === "remove") delete cart[key];
