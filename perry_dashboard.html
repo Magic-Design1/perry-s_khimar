@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perry’s | لوحة التحكم</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="images/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--cream:#F5E9E0;--cream-2:#FBF4EE;--plum:#8B5E73;--plum-dark:#6E465B;--lilac:#A98AB5;--gold:#C09A5B;--ink:#4A3340;--green:#2f8f5b;--red:#c0392b;--orange:#d9822b;--blue:#3b82a6;--radius:16px;--shadow:0 8px 24px rgba(110,70,91,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;font-size:16px}
+button,input,select{font-family:inherit;font-size:1rem}
+button{cursor:pointer;border:0}
+.wrap{width:min(1200px,94%);margin:0 auto;padding-bottom:50px}
+header{background:var(--plum-dark);color:#fff;padding:14px 0;margin-bottom:20px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:0}
+header h1{font-size:1.4rem}
+header small{opacity:.8;display:block;font-size:.8rem}
+.hbtn{background:rgba(255,255,255,.15);color:#fff;padding:8px 16px;border-radius:30px;font-weight:600;margin-inline-start:6px}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+h2{font-size:1.35rem;color:var(--plum-dark);margin:26px 0 12px}
+
+/* فلاتر */
+.filters{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:grid;gap:12px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{background:var(--cream);color:var(--plum-dark);padding:7px 16px;border-radius:30px;font-weight:700;border:1.5px solid rgba(192,154,91,.6)}
+.presets button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fgrid label{font-size:.82rem;font-weight:700;color:var(--plum-dark);display:grid;gap:3px}
+.fgrid input,.fgrid select{padding:8px 10px;border:1.5px solid rgba(192,154,91,.6);border-radius:10px;background:#fff;color:var(--ink)}
+
+/* Insights */
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ins{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;border-inline-start:7px solid var(--blue);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.ins .ic{font-size:2rem;grid-row:span 2;line-height:1.2}
+.ins h3{font-size:1.15rem;font-weight:800}
+.ins p{font-size:1.1rem;font-weight:600;line-height:1.75}
+.ins.good{border-color:var(--green)}.ins.good h3{color:var(--green)}
+.ins.warn{border-color:var(--orange)}.ins.warn h3{color:var(--orange)}
+.ins.bad{border-color:var(--red)}.ins.bad h3{color:var(--red)}
+.ins.info h3{color:var(--blue)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.kpi span{font-size:.85rem;font-weight:700;opacity:.75}
+.kpi b{display:block;font-size:1.55rem;color:var(--plum-dark);line-height:1.4}
+.kpi.p b{color:var(--green)}
+
+/* Charts */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.cbox{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.cbox h3{font-size:1.05rem;color:var(--plum-dark);margin-bottom:8px}
+.cbox .cv{position:relative;height:290px}
+.cbox.wide{grid-column:1/-1}
+
+/* Table */
+.tbl{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:10px 12px;text-align:center;border-bottom:1px solid rgba(192,154,91,.25);white-space:nowrap}
+th{background:var(--cream-2);color:var(--plum-dark);font-size:.9rem}
+td:first-child,th:first-child{text-align:start;font-weight:700}
+.badge{display:inline-block;padding:2px 12px;border-radius:20px;font-size:.85rem;font-weight:700;color:#fff}
+.b-good{background:var(--green)}.b-warn{background:var(--orange)}.b-bad{background:var(--red)}.b-idle{background:#999}
+
+/* Login */
+#login{position:fixed;inset:0;background:var(--cream);display:grid;place-items:center;z-index:50;padding:16px}
+.lbox{background:#fff;padding:28px;border-radius:20px;box-shadow:var(--shadow);width:min(360px,100%);text-align:center;display:grid;gap:12px}
+.lbox input{padding:11px;border:1.5px solid rgba(192,154,91,.7);border-radius:12px;text-align:center}
+.lbox button{background:var(--plum);color:#fff;padding:11px;border-radius:12px;font-weight:700}
+#lerr{color:var(--red);font-weight:700;min-height:1.4em}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lbox" id="lform">
+    <h2 style="margin:0">Perry’s | لوحة التحكم</h2>
+    <input type="password" id="lkey" placeholder="كلمة السر" autocomplete="current-password" required>
+    <button type="submit">دخول</button>
+    <div id="lerr"></div>
+  </form>
+</div>
+
+<header>
+  <div class="wrap">
+    <div><h1>📊 لوحة تحكم Perry’s</h1><small id="status">—</small></div>
+    <div><button class="hbtn" id="refresh">تحديث ⟳</button><button class="hbtn" id="logout">خروج</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <div class="presets" id="presets">
+      <button data-n="1">اليوم</button><button data-n="7">آخر 7 أيام</button><button data-n="30">آخر 30 يوم</button><button data-n="0" class="on">الكل</button>
+    </div>
+    <div class="fgrid">
+      <label>من تاريخ<input type="date" id="from"></label>
+      <label>إلى تاريخ<input type="date" id="to"></label>
+      <label>المنتج<select id="fProd"><option value="">كل المنتجات</option></select></label>
+      <label>المقاس<select id="fSize"><option value="">كل المقاسات</option></select></label>
+    </div>
+  </div>
+
+  <h2>💡 أهم الملاحظات</h2>
+  <div class="ins-grid" id="insights"></div>
+
+  <h2>📈 الأرقام الرئيسية</h2>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>📊 الرسوم البيانية</h2>
+  <div class="cgrid">
+    <div class="cbox wide"><h3>المبيعات والأرباح يوميًا</h3><div class="cv"><canvas id="cDaily"></canvas></div></div>
+    <div class="cbox"><h3>أفضل المنتجات (مبيعات وأرباح)</h3><div class="cv"><canvas id="cTop"></canvas></div></div>
+    <div class="cbox"><h3>القطع المباعة حسب المقاس</h3><div class="cv"><canvas id="cSize"></canvas></div></div>
+    <div class="cbox wide"><h3>المخزون الحالي لكل منتج (حسب المقاس)</h3><div class="cv"><canvas id="cStock"></canvas></div></div>
+  </div>
+
+  <h2>📋 حالة كل منتج ومقاس</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>المنتج</th><th>المقاس</th><th>المباع</th><th>المبيعات</th><th>الربح</th><th>الهامش</th><th>المخزون</th><th>يكفي لـ</th><th>الحالة</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+</div>
+
+<script>
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbye2i7zz1x4KM7Ez857e2ESwjXOct9h3wcYWVIyth4hVvYUlaizditkDExlEutleBjspQ/exec";
+const LOW_DAYS = 7;   /* لو المخزون يكفي أقل من كده (بمعدل البيع الحالي) يتحذّر */
+
+const $ = (s) => document.querySelector(s);
+const nz = (n) => Number(n) || 0;
+const fmt = (n) => Math.round(n).toLocaleString("en-US") + " ج.م";
+const pct = (n) => (n * 100).toFixed(1) + "%";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const normSize = (s) => String(s).toLowerCase().replace(/[×x*\s]/g, "");
+const lab = (s) => String(s).replace(/[x*]/gi, "×").replace(/\s/g, "");
+const K = (n, s) => String(n).trim().toLowerCase() + "|" + normSize(s);
+const dstr = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const addDays = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return dstr(d); };
+const COLORS = ["#8B5E73", "#C09A5B", "#A98AB5", "#3b82a6", "#2f8f5b", "#d9822b"];
+
+let DATA = null, PROD = {}, ROWS = [], charts = {};
+
+/* ---------- تحميل ---------- */
+async function load() {
+  const key = sessionStorage.getItem("dkey") || "";
+  if (!key) return showLogin("");
+  $("#status").textContent = "جاري التحميل...";
+  try {
+    const r = await fetch(SHEET_URL + "?action=dashboard&key=" + encodeURIComponent(key) + "&t=" + Date.now(), { cache: "no-store" });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === "auth") { sessionStorage.removeItem("dkey"); return showLogin("كلمة السر غير صحيحة"); }
+      throw new Error(j.error);
+    }
+    DATA = j; prep(); fillSelects(); $("#login").hidden = true; render();
+    $("#status").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+  } catch (e) {
+    console.error(e);
+    $("#status").textContent = "تعذر تحميل البيانات — تأكدي من نشر النسخة الجديدة من Apps Script";
+  }
+}
+function showLogin(msg) { $("#login").hidden = false; $("#lerr").textContent = msg; }
+$("#lform").addEventListener("submit", (e) => { e.preventDefault(); sessionStorage.setItem("dkey", $("#lkey").value.trim()); load(); });
+$("#logout").addEventListener("click", () => { sessionStorage.removeItem("dkey"); location.reload(); });
+$("#refresh").addEventListener("click", load);
+
+function prep() {
+  PROD = {};
+  DATA.products.forEach((p) => (PROD[K(p.name, p.size)] = { ...p, label: lab(p.size) }));
+  ROWS = DATA.orders.map((o) => {
+    const c = PROD[K(o.product, o.size)]?.cost;
+    const q = nz(o.qty), sub = nz(o.subtotal);
+    return { ...o, qty: q, sub, day: String(o.date).slice(0, 10), label: lab(o.size), key: K(o.product, o.size),
+             hasCost: c != null, profit: c != null ? sub - q * c : 0 };
+  });
+}
+
+function fillSelects() {
+  const pv = $("#fProd").value, sv = $("#fSize").value;
+  const names = [...new Set(Object.values(PROD).map((p) => p.name))];
+  const sizes = [...new Map(Object.values(PROD).map((p) => [normSize(p.size), p.label])).entries()];
+  $("#fProd").innerHTML = '<option value="">كل المنتجات</option>' + names.map((n) => `<option>${esc(n)}</option>`).join("");
+  $("#fSize").innerHTML = '<option value="">كل المقاسات</option>' + sizes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("#fProd").value = pv; $("#fSize").value = sv;
+}
+
+/* ---------- الفلاتر ---------- */
+$("#presets").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#presets button").forEach((x) => x.classList.toggle("on", x === b));
+  const n = +b.dataset.n, today = dstr(new Date());
+  $("#from").value = n ? addDays(today, -(n - 1)) : "";
+  $("#to").value = n ? today : "";
+  if (DATA) render();
+});
+["from", "to"].forEach((id) => $("#" + id).addEventListener("change", () => {
+  document.querySelectorAll("#presets button").forEach((x) => x.classList.remove("on")); render();
+}));
+["fProd", "fSize"].forEach((id) => $("#" + id).addEventListener("change", render));
+
+const inRange = (r, f, t) => (!f || r.day >= f) && (!t || r.day <= t);
+const selOk = (name, size) => { const p = $("#fProd").value, s = $("#fSize").value; return (!p || name === p) && (!s || normSize(size) === s); };
+
+/* ---------- تجميع ---------- */
+function aggregate(rows) {
+  const A = {};
+  Object.values(PROD).filter((p) => selOk(p.name, p.size)).forEach((p) => {
+    A[K(p.name, p.size)] = { name: p.name, label: p.label, qty: 0, sales: 0, profit: 0, stock: p.stock, cost: p.cost, noCost: p.cost == null };
+  });
+  rows.forEach((r) => {
+    const a = A[r.key] || (A[r.key] = { name: r.product, label: r.label, qty: 0, sales: 0, profit: 0, stock: 0, cost: null, noCost: true });
+    a.qty += r.qty; a.sales += r.sub; a.profit += r.profit;
+  });
+  const N = {};
+  Object.values(A).forEach((a) => {
+    const n = N[a.name] || (N[a.name] = { name: a.name, qty: 0, sales: 0, profit: 0, stock: 0 });
+    n.qty += a.qty; n.sales += a.sales; n.profit += a.profit; n.stock += a.stock;
+  });
+  return { A: Object.values(A), N: Object.values(N) };
+}
+
+function periodDays(f, t) {
+  const first = ROWS.map((r) => r.day).filter(Boolean).sort()[0];
+  const a = f || first || dstr(new Date()), b = t || dstr(new Date());
+  return Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1);
+}
+
+/* ---------- العرض ---------- */
+function render() {
+  const f = $("#from").value, t = $("#to").value;
+  const rows = ROWS.filter((r) => inRange(r, f, t) && selOk(r.product, r.size));
+  const days = periodDays(f, t);
+  const { A, N } = aggregate(rows);
+  showKpis(rows, A, N);
+  showCharts(rows, A, N, f, t);
+  showTable(A, days);
+  showInsights(rows, A, N, f, t, days);
+}
+
+function showKpis(rows, A, N) {
+  const sales = rows.reduce((s, r) => s + r.sub, 0), profit = rows.reduce((s, r) => s + r.profit, 0);
+  const orders = new Set(rows.map((r) => r.orderId)).size, units = rows.reduce((s, r) => s + r.qty, 0);
+  const stockUnits = A.reduce((s, a) => s + a.stock, 0), stockVal = A.reduce((s, a) => s + a.stock * (a.cost || 0), 0);
+  const out = N.filter((n) => n.stock <= 0).length;
+  const k = [
+    ["إجمالي المبيعات", fmt(sales)], ["صافي الربح", fmt(profit), "p"], ["هامش الربح", sales ? pct(profit / sales) : "—", "p"],
+    ["عدد الطلبات", orders], ["القطع المباعة", units], ["متوسط قيمة الطلب", orders ? fmt(sales / orders) : "—"],
+    ["المخزون المتبقي", stockUnits + " قطعة"], ["قيمة المخزون (بالتكلفة)", fmt(stockVal)], ["منتجات خلصت", out + " من " + N.length]
+  ];
+  $("#kpis").innerHTML = k.map(([l, v, c]) => `<div class="kpi ${c || ""}"><span>${l}</span><b>${v}</b></div>`).join("");
+}
+
+function mk(id, cfg) {
+  if (charts[id]) charts[id].destroy();
+  cfg.options = { responsive: true, maintainAspectRatio: false, ...cfg.options };
+  charts[id] = new Chart($("#" + id), cfg);
+}
+
+function showCharts(rows, A, N, f, t) {
+  Chart.defaults.font.family = "Cairo"; Chart.defaults.font.size = 13;
+  /* يومي */
+  const by = {};
+  rows.forEach((r) => { const d = by[r.day] || (by[r.day] = { s: 0, p: 0 }); d.s += r.sub; d.p += r.profit; });
+  const ds = Object.keys(by).sort();
+  let a = f || ds[0], b = t || ds[ds.length - 1] || a, labels = [];
+  for (let d = a, i = 0; d && d <= b && i < 400; d = addDays(d, 1), i++) labels.push(d);
+  mk("cDaily", { data: { labels, datasets: [
+    { type: "bar", label: "المبيعات", data: labels.map((d) => by[d]?.s || 0), backgroundColor: "#A98AB5" },
+    { type: "line", label: "الربح", data: labels.map((d) => by[d]?.p || 0), borderColor: "#2f8f5b", backgroundColor: "#2f8f5b", tension: .3 }] } });
+  /* أفضل منتجات */
+  const top = [...N].filter((n) => n.sales > 0).sort((x, y) => y.profit - x.profit).slice(0, 8);
+  mk("cTop", { type: "bar", data: { labels: top.map((n) => n.name), datasets: [
+    { label: "المبيعات", data: top.map((n) => n.sales), backgroundColor: "#A98AB5" },
+    { label: "الربح", data: top.map((n) => n.profit), backgroundColor: "#8B5E73" }] }, options: { indexAxis: "y" } });
+  /* مقاسات */
+  const sz = {}; rows.forEach((r) => (sz[r.label] = (sz[r.label] || 0) + r.qty));
+  mk("cSize", { type: "doughnut", data: { labels: Object.keys(sz), datasets: [{ data: Object.values(sz), backgroundColor: COLORS }] } });
+  /* مخزون */
+  const sizes = [...new Set(A.map((x) => x.label))];
+  mk("cStock", { type: "bar", data: { labels: N.map((n) => n.name), datasets: sizes.map((s, i) => ({
+    label: s, backgroundColor: COLORS[i % COLORS.length],
+    data: N.map((n) => A.filter((x) => x.name === n.name && x.label === s).reduce((q, x) => q + x.stock, 0)) })) },
+    options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } } });
+}
+
+function status(a, days) {
+  const rate = a.qty / days, cover = rate > 0 ? a.stock / rate : Infinity;
+  if (a.stock <= 0) return ["خلص", "b-bad", cover];
+  if (a.qty > 0 && cover <= LOW_DAYS) return ["قرب يخلص", "b-warn", cover];
+  if (a.qty === 0) return ["راكد", "b-idle", cover];
+  return ["كويس", "b-good", cover];
+}
+
+function showTable(A, days) {
+  $("#tbody").innerHTML = [...A].sort((x, y) => y.sales - x.sales).map((a) => {
+    const [st, cls, cover] = status(a, days);
+    return `<tr><td>${esc(a.name)}</td><td>${a.label}</td><td>${a.qty}</td><td>${fmt(a.sales)}</td>
+      <td>${a.noCost && a.qty ? "—" : fmt(a.profit)}</td><td>${a.sales && !a.noCost ? pct(a.profit / a.sales) : "—"}</td>
+      <td>${a.stock}</td><td>${isFinite(cover) ? Math.round(cover) + " يوم" : "—"}</td><td><span class="badge ${cls}">${st}</span></td></tr>`;
+  }).join("");
+}
+
+function showInsights(rows, A, N, f, t, days) {
+  const L = [], add = (c, i, h, x) => L.push({ c, i, h, x });
+  const list = (arr) => arr.map((x) => `${esc(x.name)} (${x.label})`).join("، ");
+
+  if (!rows.length) add("info", "ℹ️", "مفيش مبيعات في الفترة دي", "جرّبي تغيّري التاريخ أو الفلاتر.");
+  else {
+    const sold = N.filter((n) => n.qty > 0);
+    const bq = [...sold].sort((x, y) => y.qty - x.qty)[0];
+    add("good", "🏆", "أكتر منتج مبيعًا", `${esc(bq.name)} — اتباع ${bq.qty} قطعة بإجمالي ${fmt(bq.sales)}.`);
+    const bp = [...sold].sort((x, y) => y.profit - x.profit)[0];
+    if (bp.profit > 0) add("good", "💰", "أعلى منتج ربحًا", `${esc(bp.name)} — حقق ربح ${fmt(bp.profit)}.`);
+
+    const lm = A.filter((a) => a.qty > 0 && !a.noCost && a.sales > 0).sort((x, y) => x.profit / x.sales - y.profit / y.sales)[0];
+    if (lm && lm.profit / lm.sales < 0.25)
+      add("warn", "📉", "هامش ربح ضعيف", `${esc(lm.name)} (${lm.label}) هامش ربحه ${pct(lm.profit / lm.sales)} بس — راجعي السعر أو التكلفة.`);
+
+    const sz = {}; rows.forEach((r) => (sz[r.label] = (sz[r.label] || 0) + r.qty));
+    const bs = Object.entries(sz).sort((x, y) => y[1] - x[1])[0];
+    add("info", "📏", "المقاس الأكثر طلبًا", `المقاس ${bs[0]} — ${bs[1]} قطعة (${pct(bs[1] / rows.reduce((s, r) => s + r.qty, 0))} من المباع).`);
+
+    const dd = {}; rows.forEach((r) => (dd[r.day] = (dd[r.day] || 0) + r.sub));
+    const bd = Object.entries(dd).sort((x, y) => y[1] - x[1])[0];
+    add("info", "📅", "أفضل يوم مبيعات", `${bd[0]} — مبيعات ${fmt(bd[1])}.`);
+
+    if (f) {
+      const pf = addDays(f, -days), pt = addDays(f, -1);
+      const prev = ROWS.filter((r) => inRange(r, pf, pt) && selOk(r.product, r.size)).reduce((s, r) => s + r.sub, 0);
+      const cur = rows.reduce((s, r) => s + r.sub, 0);
+      if (prev > 0) {
+        const ch = (cur - prev) / prev;
+        add(ch >= 0 ? "good" : "bad", ch >= 0 ? "🚀" : "⚠️", ch >= 0 ? "المبيعات في زيادة" : "المبيعات في انخفاض",
+          `${ch >= 0 ? "زادت" : "قلّت"} ${pct(Math.abs(ch))} عن الفترة السابقة (${fmt(prev)} ← ${fmt(cur)}).`);
+      }
+    }
+  }
+
+  const out = A.filter((a) => a.stock <= 0);
+  const outSold = out.filter((a) => a.qty > 0);
+  if (outSold.length) add("bad", "🚫", "خلصت وكانت بتتباع — زودي الستوك", list(outSold) + ".");
+  const outIdle = out.filter((a) => a.qty === 0);
+  if (outIdle.length) add("bad", "⛔", "مخزون صفر", list(outIdle) + ".");
+
+  const low = A.filter((a) => a.stock > 0 && a.qty > 0 && status(a, days)[2] <= LOW_DAYS);
+  if (low.length) add("warn", "⏳", `قربت تخلص (أقل من ${LOW_DAYS} أيام)`,
+    low.map((a) => `${esc(a.name)} (${a.label}) — باقي ${a.stock}، يكفي ~${Math.max(1, Math.round(status(a, days)[2]))} يوم`).join("، ") + ".");
+
+  const idle = A.filter((a) => a.stock > 0 && a.qty === 0);
+  if (idle.length && days >= 7) add("warn", "🐢", "منتجات راكدة (ما اتباعتش في الفترة)", list(idle) + ".");
+
+  const nc = A.filter((a) => a.noCost);
+  if (nc.length) add("warn", "🧾", "تكلفة غير مسجلة", `ضيفي سعر التكلفة في عمود cost (D) لـ: ${list(nc)} — عشان الأرباح تتحسب صح.`);
+
+  if (!L.length) add("good", "✅", "كل حاجة تمام", "مفيش تنبيهات دلوقتي.");
+  $("#insights").innerHTML = L.map((x) => `<div class="ins ${x.c}"><div class="ic">${x.i}</div><h3>${x.h}</h3><p>${x.x}</p></div>`).join("");
+}
+
+load();
+</script>
+</body>
+</html>
