@@ -91,7 +91,7 @@ section{padding:60px 0}
 .add-btn{background:var(--gold);color:#fff;padding:10px;border-radius:12px;font-weight:700;margin-top:auto}
 .add-btn:hover{background:#a9824a}
 
-/* منتج خلص */
+/* منتج صفر */
 .card.out{opacity:.55}
 .card.out .img img{filter:grayscale(.8)}
 .card.out .stock{color:#999}
@@ -386,7 +386,7 @@ const maxAvail = (id) => cardSize[id] ? avail(id, cardSize[id]) : Math.max(...SI
 function stockLine(id) {
   if (!stock) return "";
   if (isOut(id)) return "Out of stock";
-  return "المتوفر: " + SIZES.map((z) => `<bdi>${z}</bdi>: ${stockOf(id, z) > 0 ? stockOf(id, z) : "خلص"}`).join(" • ");
+  return "المتوفر: " + SIZES.map((z) => `<bdi>${z}</bdi>: ${stockOf(id, z) > 0 ? stockOf(id, z) : "صفر"}`).join(" • ");
 }
 const stockCls = (id) => (isOut(id) ? "stock" : (stock && SIZES.some((z) => stockOf(id, z) > 0 && stockOf(id, z) <= LOW_STOCK)) ? "stock low" : "stock");
 
@@ -435,7 +435,7 @@ function imgTag(p, alt) {
   return `<img src="${p.image}" alt="${alt}" loading="lazy" onerror="this.parentNode.innerHTML='<span>ضعي الصورة هنا</span>'">`;
 }
 
-/* عرض الكروت: المتاح أولًا ثم اللي خلص في الآخر */
+/* عرض الكروت: المتاح أولًا ثم اللي صفر في الآخر */
 function renderProducts() {
   const list = PRODUCTS.map((p, i) => ({ p, i })).sort((a, b) => (isOut(a.p.id) - isOut(b.p.id)) || (a.i - b.i)).map((x) => x.p);
   $("#productsGrid").innerHTML = list.map((p) => {
